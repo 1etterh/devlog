@@ -1,8 +1,14 @@
 ---
 title: 리피터가 신호를 0101로 "복구"한다는 건 무슨 뜻인가
 type: question
-tags: [question, network, repeater, physical_layer, signal_regeneration, line_coding]
-draft: true
+tags:
+  - question
+  - network
+  - repeater
+  - physical_layer
+  - signal_regeneration
+  - line_coding
+draft: false
 ---
 
 ## 의문

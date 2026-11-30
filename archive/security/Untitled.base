@@ -1,0 +1,12 @@
+filters:
+  and:
+    - file.inFolder("content")
+views:
+  - type: table
+    name: View
+    order:
+      - file.name
+      - draft
+    sort:
+      - property: draft
+        direction: DESC

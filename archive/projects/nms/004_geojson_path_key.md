@@ -10,7 +10,7 @@ draft: true
 ---
 
 > 2026-11-20. [[projects/nms/003_geojson_admin_boundary_map|GeoJSON 행정구역 지도]]의 파일 구조와 로딩 함수를 다시 정한 기록.
-> 파일을 만드는 과정은 [[tools/gis/002_korea_admin_boundary_geojson|행정구역 GeoJSON 만들기]]에 있다.
+> 파일을 만드는 과정은 [[gis/002_korea_admin_boundary_geojson|행정구역 GeoJSON 만들기]]에 있다.
 
 ## 헷갈렸던 것: `KR.json`에는 KR이 없다
 
