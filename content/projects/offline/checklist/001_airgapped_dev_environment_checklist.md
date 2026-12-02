@@ -318,6 +318,12 @@ git merge -X renormalize <브랜치>           # 줄바꿈(CRLF/LF) 정규화 �
 
 DB 컨테이너 이름이 `mariadb`라고 가정한다. 비밀번호는 명령어에 직접 쓰면 셸 history에 남으므로, 실제로는 `-p`만 주고 프롬프트로 입력하는 편이 안전하다. (`docker exec -i`로 덤프 파일을 stdin에 흘려보낼 때는 프롬프트를 쓸 수 없으니 환경변수 등으로 대체한다.)
 
+컨테이너에 root 비밀번호 환경 변수가 있으면 그것을 컨테이너 안에서 읽게 할 수 있다. 호스트의 명령어에 비밀번호가 나타나지 않는다.
+
+```bash
+docker exec -i mariadb sh -c 'mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" --no-data --all-databases --ignore-database=mysql' > ./db.sql
+```
+
 ### Export
 
 ```bash
@@ -325,23 +331,46 @@ DB 컨테이너 이름이 `mariadb`라고 가정한다. 비밀번호는 명령�
 docker exec -i mariadb mariadb-dump -uroot -p'<password>' \
   --all-databases --ignore-database=mysql \
   --single-transaction --events --routines --triggers \
-  --insert-ignore --no-data > ./db.sql
+  --skip-add-drop-table --no-data > ./db.sql
+echo "exit=$?"; tail -n 1 ./db.sql     # exit=0, "-- Dump completed on ..."
 
 # 사용자 계정·권한
 docker exec -i mariadb mariadb-dump -uroot -p'<password>' \
-  --system=users --insert-ignore > ./users.sql
+  --system=users > ./users.sql
+echo "exit=$?"; tail -n 1 ./users.sql
+
+# 반입 전후로 파일이 같은지 비교
+sha256sum db.sql users.sql
 ```
 
 | 옵션 | 의미 |
 |---|---|
-| `--all-databases --ignore-database=mysql` | 전체 DB를 뜨되 시스템 DB(`mysql`)는 제외 |
+| `--all-databases --ignore-database=mysql` | 전체 DB를 뜨되 시스템 DB(`mysql`)는 제외. `information_schema`·`performance_schema`·`sys`는 원래 덤프에 들어가지 않으므로 따로 뺄 것은 `mysql`뿐이다 |
 | `--single-transaction` | InnoDB를 락 없이 일관된 스냅샷으로 덤프 |
 | `--events --routines --triggers` | 이벤트·프로시저·함수·트리거까지 포함 (기본값으로 빠지는 것들) |
 | `--no-data` | **스키마만**. 데이터까지 가져가려면 이 옵션을 뺀다 |
-| `--insert-ignore` | `INSERT` 대신 `INSERT IGNORE` — 중복 키가 있어도 건너뛰고 계속 진행 |
+| `--skip-add-drop-table` | `CREATE TABLE` 앞의 `DROP TABLE IF EXISTS`를 빼고 뜬다 (아래 참고) |
 | `--system=users` | 사용자 계정·권한을 `CREATE USER` / `GRANT` 문으로 덤프 (MariaDB 10.11+의 `mariadb-dump`에서 지원) |
 
 > `mysql` DB를 통째로 옮기면 버전 간 시스템 테이블 구조 차이로 깨질 수 있다. 그래서 시스템 DB는 제외하고, 계정은 `--system=users`로 **SQL 문 형태로** 따로 뜨는 것이다.
+
+**덤프가 온전한지 확인** (MariaDB 11.4에서 확인한 동작)
+
+| 확인 | 이유 |
+|---|---|
+| 종료 코드가 0인지 | 비밀번호가 틀리면 0바이트 파일이, 원본에 깨진 view가 있으면 **중간에서 잘린 파일**이 남는다. 둘 다 종료 코드는 2다 |
+| 마지막 줄이 `-- Dump completed on ...`인지 | 잘린 파일에는 이 줄이 없다. 파일만 넘겨받았을 때 확인할 수 있는 유일한 표시다 |
+| `2>&1`을 붙이지 않았는지 | 붙이면 에러 메시지가 SQL 파일 안에 섞여 들어간다 |
+| `-it`가 아니라 `-i`인지 | `-t`를 붙이면 줄 끝마다 `\r`이 붙은 파일이 나온다 |
+
+**`--skip-add-drop-table`을 넣는 이유**
+
+기본 덤프는 테이블마다 `DROP TABLE IF EXISTS` → `CREATE TABLE`이다. 스키마만 뜬 파일을 **데이터가 있는 서버**에 넣으면 에러 없이 끝나고(종료 코드 0) 테이블이 전부 비워진다. 이 옵션으로 뜨면 같은 상황에서 `ERROR 1050 Table already exists`로 멈추고 데이터는 남는다.
+
+- 대신 이미 테이블이 있는 서버에는 다시 넣을 수 없다. 빈 서버(새 컨테이너·새 볼륨)에 넣는 것을 전제로 한다.
+- view는 이 옵션과 무관하게 `DROP VIEW IF EXISTS`가 들어간다.
+
+**`--insert-ignore`는 뺐다.** `--no-data`나 `--system=users`와 함께 쓰면 덤프 결과가 한 글자도 달라지지 않는다. 데이터까지 뜰 때만 의미가 있고, 그때는 중복 키 행을 에러 없이 건너뛰므로 빠진 행을 알 수 없게 된다.
 
 ### Import
 
@@ -356,7 +385,9 @@ docker exec -i mariadb mariadb -uroot -p'<password>' < ./db.sql
 - **순서**: 사용자 → DB. 프로시저·뷰의 `DEFINER`로 지정된 계정이 먼저 있어야 경고나 실행 오류가 줄어든다.
 - `-f`(`--force`): 에러가 나도 다음 문장을 계속 실행한다. `root` 같은 기존 계정의 `CREATE USER` 충돌을 넘기기 위해 users 쪽에만 쓴다.
 - 파일 리다이렉트(`<`)를 쓰므로 `-it`가 아니라 **`-i`만** 준다. TTY를 붙이면 입력이 깨진다.
+- **`users.sql`은 대상 서버의 root 비밀번호를 원본의 것으로 바꾼다.** 파일에 `root` 계정의 `GRANT ... IDENTIFIED BY PASSWORD`가 들어 있기 때문이다. import 뒤에는 원본의 root 비밀번호로 접속해야 한다. 원하지 않으면 넣기 전에 파일에서 `root` 줄을 지운다.
 - 원본과 대상의 MariaDB 버전이 다르면 collation 에러가 날 수 있다. → 덤프의 collation을 `sed`로 `utf8mb4_unicode_ci`에 맞춰 치환하면 복원된다.
+- 대상의 버전이 많이 낮으면 첫 줄에서 `ERROR at line 1: Unknown command '\-'`로 멈춘다(11.4 덤프를 10.6.16에 넣을 때 확인). 덤프 첫 줄의 `/*M!999999\- enable the sandbox mode */`를 옛 클라이언트가 읽지 못하는 것이다. → `tail -n +2 db.sql > db2.sql`로 첫 줄을 지우고 넣는다.
 
 ---
 
