@@ -1,7 +1,7 @@
 # Claude 블로그 작성 규칙 (devlog)
 
 > 다른 PC에서 Claude Code로 이 블로그를 작성할 때 참고하는 규칙 사본이다.
-> 원본: `~/.claude/CLAUDE.md` (사용자 전역 설정) + 프로젝트 메모리(question type 라우팅).
+> 원본: `~/.claude/CLAUDE.md` (사용자 전역 설정) + `~/.claude/CLAUDE.icloud.md` (PC 간 공유 규칙) + 프로젝트 메모리(question type 라우팅).
 >
 > **새 PC 셋업 방법**
 > 1. 이 파일의 "전역 규칙" 섹션을 `~/.claude/CLAUDE.md`에 복사하거나, 해당 파일에 `@<devlog 경로>/.claude/blog-rules.md` 한 줄로 import 한다.
@@ -15,13 +15,13 @@
 
 ## Q&A History Auto-Save
 
-Every response must be summarized and appended to a centralized daily history file under `~/.claude/`. This file is the single source of truth for question history across all projects, and is the primary input for blog article generation (see “Blog Generation from Q&A History” below).
+Responses to questions and to doubts raised while developing/debugging are summarized and appended to a centralized daily history file under `~/.claude/`. This file is the single source of truth for question history across all projects, and is the primary input for blog article generation (see “Blog Generation from Q&A History” below).
 
 ### Rules
 1. **Storage path: `~/.claude/qa-history/YYYY-MM-DD.md`** (one global daily file across all projects, regardless of current working directory)
 2. If the directory or file doesn't exist, create them
-3. After every response, append a Q&A summary to this file
-4. If the conversation is purely casual (greetings, small talk), skip saving
+3. **Save only these**: (a) questions — concept, cause, comparison, "why/what/how" questions; (b) development·debugging where a doubt or problem was investigated (errors, bugs, unexpected behavior, root-cause analysis, design decisions made after weighing options)
+4. **Skip saving** simple task execution with no question or investigation — file move/rename/archive, commits/push, formatting, running a command, small edits done as instructed, confirming status — and purely casual conversation (greetings, small talk)
 5. Each entry header **MUST include the project/cwd context** in `[brackets]` so entries can be filtered by project later (use `basename` of the current working directory; if outside any project context, use `[misc]`)
 6. Use the format below exactly
 
@@ -82,18 +82,20 @@ Every response must be summarized and appended to a centralized daily history fi
 
 ## Blog Auto-Save
 
-질문·요청 중 **에러 해결·디버깅·순수 개념 질문**만 블로그 글로 자동 저장한다.
+블로그 글로 자동 저장하는 것은 **에러 해결·디버깅**뿐이다. 개념 질문은 단발이면 archive에 보관하고, **꼬리 질문으로 원리·이유를 파고든 경우에만** 블로그를 추천한다(아래 “꼬리 질문 시 블로그 추천” — 개념 질문 블로그의 핵심 기준).
+
+> **단순 구현은 자동 초안 작성 대상이 아니다.** 사용자가 "만들어 줘·바꿔 줘·시험해 봐"처럼 구현을 맡긴 작업은, 그 과정에서 버그를 잡았더라도 블로그 초안을 쓰지 않는다 (qa-history 기록만). 자동 초안은 사용자가 직접 겪고 물어본 에러·디버깅에만 쓴다.
+>
+> **단순 구현 실수의 원인 질문도 자동 초안 대상이 아니다.** 콘솔 경고·오타처럼 원인이 한 줄 수준 실수이고 추적·디버깅 과정이 없는 질문(예: 콜론 빠진 `align-center="false"`로 난 Vue Boolean prop 경고)은 에러 메시지가 붙어 있어도 error/debug 초안을 쓰지 않는다 (qa-history 기록만). 애매하면 쓰지 말고 "블로그로 쓸까?"라고 묻는다.
+>
+> **버그가 아니었던 원인 질문은 개념 질문으로 본다.** 증상을 겪고 물었더라도 결론이 "고칠 버그 없음 · 원래 그렇게 동작한다"인 원리 · 이유 질문(예: "탭 메모리가 왜 1GB인가" → 누수 아님)은 debug 초안을 쓰지 않는다. 단발이면 archive, 원리에 대한 꼬리 질문이 이어질 때만 블로그 초안으로 간다.
 
 ### 작성 대상 (Whitelist)
 다음 유형만 블로그로 작성한다. 그 외에는 작성하지 않는다.
 
 - **question**: 개념에 대한 **의심·의문** (회사 맥락 무관). 본인의 의문에서 출발한 짧고 명확한 분석 글.
-  - **출발점 기준 (최우선 판정)**: 질문이 어디서 나왔는지로 기본 저장 위치를 먼저 정한다.
-    - **직접 개발·경험하면서 가진 의문** (현재 작업 중인 코드·환경·실험에서 생긴 의문) → **content가 기본값**. 아래 why/그 외 규칙을 적용한다.
-    - **직접 개발·경험과 무관한 단순 질문** (개념·도구·제품에 대한 일반 질문) → **archive가 기본값**. why 질문이라도 묻지 않고 archive에 바로 작성하고, 사용자가 블로그를 요청할 때만 content로 작성한다.
-    - 판정이 애매하면 단순 질문(archive)으로 본다.
-  - (개발 중 의문) **“왜(why) X는 Y인가?”** 처럼 원인·이유를 묻는 질문 → **즉시 자동 작성**
-  - (개발 중 의문) 그 외 의문 (“정말 X인가?”, “X vs Y의 차이는?”, “X는 무엇인가?” 등) → **자동 작성 X**, 사용자에게 “블로그 글로 작성할까?”를 먼저 묻고 수락 시에만 작성
+  - **핵심 기준 — 꼬리 질문**: 같은 주제로 꼬리 질문을 이어가며 원리·이유를 파고든 경우에만 블로그 후보가 된다. 이때 대화가 일단락되면 “블로그 글로 작성할까?”를 추천하고 수락 시 작성한다 (아래 “꼬리 질문 시 블로그 추천”)
+  - **단발 질문은 모두 archive** — 개발 중 의문이든 아니든, “왜(why) X는 Y인가?”든 “정말 X인가?”·“X vs Y”·“X는 무엇?”이든, 꼬리 질문 없이 끝나면 **묻지 않고 archive에 바로 작성**한다. 사용자가 블로그를 요청할 때만 content로 작성한다
   - 본문은 짧게 의문에 답하되, **답변과 직결된 관련 개념(상위 카테고리·형제 옵션·비교군)은 간단한 표 또는 리스트로 함께 정리**해 self-contained하게 만든다. (아래 “Question Article Style” 섹션 참조)
 - **error**: 에러 해결 과정 (에러 메시지, 원인, 해결 방법) → 즉시 자동 작성
 - **debug**: 디버깅 과정 (증상, 추적, 원인, 수정) → 즉시 자동 작성
@@ -105,16 +107,25 @@ Every response must be summarized and appended to a centralized daily history fi
 
 | 질문 성격 | type | 자동 작성? | 길이 |
 |---|---|:---:|---|
-| 직접 개발·경험과 무관한 단순 질문 (why 포함) | `archive` | ✅ (archive에) | 답변 전문 그대로 |
-| (개발 중 의문) “왜(why) X는 Y인가?” 원인·이유 질문 | `question` | ✅ | **짧게** (단순 개념 정리) |
-| (개발 중 의문) 그 외 개념 의문 (“정말 X인가?”, “X vs Y”, “X는 무엇?”) | `question` | ❓ (확인 후) | **짧게** (단순 개념 정리) |
+| 단발 개념 질문 (개발 중이든 아니든, why 포함) | `archive` | ✅ (archive에, 묻지 않음) | 답변 전문 그대로 |
+| 꼬리 질문으로 원리·이유를 파고든 개념 흐름 | `question` | ❓ (일단락 시 추천, 수락 후) | **짧게** (의문 → 정정된 결론) |
 | 에러 메시지 해결 | `error` | ✅ | 보통 |
 | 버그·증상 디버깅 | `debug` | ✅ | 보통 |
 | 코드 구현·시스템 설계 (단일~중간 단위) | `implementation` | ❌ (요청 시) | **길게** (qa-history 합성) |
 | 큰 task/프로젝트 완료 종합 회고 | `project` | ❌ (요청 시) | 매우 길게 (3000자+) |
 | 회고·체크리스트·트러블슈팅 모음·작업 일지 | `log` | ❌ (요청 시) | 자유 (내용에 맞게) |
 
-핵심 원칙: **단순 질문은 archive가 기본, 개발 중 의문은 content가 기본**, **(개발 중) “왜”로 시작하는 의문은 즉시 짧게**, **나머지 개념 의문은 확인 후 작성**, **구현은 자동 X·요청 시 길게**.
+핵심 원칙: **단발 개념 질문은 묻지 않고 archive**, **꼬리 질문으로 원리·이유를 파고들면 블로그 추천**, **error/debug는 즉시 작성**, **구현은 자동 X·요청 시 길게**.
+
+### 꼬리 질문 시 블로그 추천 (Follow-up Question Recommendation)
+
+사용자가 AI 답변을 그대로 받아들이지 않고 **같은 주제로 꼬리 질문을 이어가며 원리·이유를 파고드는 경우**, 그 흐름 자체가 본인 의문에서 출발한 검증 과정이므로 블로그 글 후보로 본다. **개념 질문을 블로그로 추천하는 유일한 경로**다 — 단발 질문에는 추천하지 않는다.
+
+- **트리거**: 같은 주제에서 원리·이유를 파고들거나 답변을 의심·반박·재확인하는 꼬리 질문이 **2회 이상** 이어질 때 (예: "왜 그렇게 동작해?", "정말 그래?", "그럼 X인 경우는?", "아까 말한 거랑 다르지 않아?", "근거는?")
+- **동작**: 자동 작성하지 않는다. 꼬리 질문이 일단락된 시점(답변 끝)에 **"이 흐름을 블로그 글로 작성할까?"**를 한 줄로 추천한다. 같은 주제로는 한 번만 추천한다
+- **수락 시**: 최초 의문 → 꼬리 질문으로 드러난 오해·반례·수정된 결론 순서로 정리한다. AI 답변이 틀렸거나 정정된 지점이 있으면 그 지점을 글의 핵심으로 삼는다. type은 성격에 따라 `question`(개념)·`debug`(문제 추적)를 고르고, 저장 위치·일반화·draft 규칙은 해당 type 규칙을 따른다
+- **거절 시**: 개념 질문이면 archive에 저장한다 (Concept Question Archive 규칙 0·1과 동일)
+- **우선순위**: 이미 자동 작성 대상(error/debug)이면 추천 없이 기존 규칙대로 작성하되, 꼬리 질문으로 드러난 정정 내용을 본문에 반영한다. 첫 질문을 이미 archive에 저장했더라도 꼬리 질문이 이어지면 이 추천을 하고, 수락 시 블로그로 작성한다(archive 글은 그대로 둔다)
 
 ### 작성 제외 대상 (Blacklist)
 다음은 **자동** 블로그 작성 대상이 아니다. (단, qa-history에는 기록되며, 일부는 사용자 요청 시 implementation/project type으로 긴 글 작성 가능)
@@ -226,11 +237,11 @@ draft: true  # 모든 type 기본값, 공개 전환은 사용자 검토 후
 
 다음 경우 모두 archive에 작성한다.
 
-0. **직접 개발·경험과 무관한 단순 질문** — archive가 기본값이므로 블로그 작성 여부를 묻지 않고 바로 archive에 작성한다 (why 질문 포함). 사용자가 블로그를 요청하면 그때 content로 작성한다
-1. **사용자가 블로그 작성을 거절한 concept 질문** — "정말 X인가?", "X vs Y 차이?", "X는 무엇?" 같은 의문을 AI가 "블로그로 작성할까?" 물었을 때 사용자가 거절한 경우
+0. **단발 개념 질문** — 개발 중 의문이든 아니든, why 질문이든 아니든, 꼬리 질문 없이 끝난 개념 질문은 블로그 작성 여부를 묻지 않고 바로 archive에 작성한다. 사용자가 블로그를 요청하면 그때 content로 작성한다
+1. **사용자가 블로그 작성을 거절한 꼬리 질문 흐름** — 꼬리 질문 끝에 AI가 "블로그로 작성할까?" 추천했을 때 사용자가 거절한 경우
 2. **Blacklist된 순수 개념 정리(위키성)·정의 나열** — 본인의 의문이 출발점이 아니어서 블로그로 작성하지 않는 개념 질문
 
-개발 중 의문에서 나온 "왜(why) X는 Y인가?" 처럼 즉시 자동 작성되는 question은 archive 대상이 아니다 (이미 블로그에 있음).
+꼬리 질문 추천을 수락해 블로그로 작성한 흐름은 archive에 따로 쓰지 않는다 (이미 블로그에 있음). 단, 첫 질문 때 이미 archive에 저장한 글은 지우지 않는다.
 
 ### 저장 형식
 
@@ -399,14 +410,29 @@ grep -rln "\[\[FILENAME" content/ 2>/dev/null
 
 ---
 
+# 공유 규칙: 개념 질문 판정 (~/.claude/CLAUDE.icloud.md 사본, 위 규칙보다 우선)
+
+위 전역 규칙의 Blog Auto-Save · Type Selection Guide · 꼬리 질문 · Concept Question Archive 중 개념 질문 판정이 아래와 다르면 **아래를 따른다.**
+
+- **단발 개념 질문은 모두 archive** — 개발 중 의문이든 아니든, "왜(why) X는 Y인가?"든 "정말 X인가?" · "X vs Y" · "X는 무엇?"이든, 꼬리 질문 없이 끝나면 **블로그 작성 여부를 묻지 않고** archive에 바로 작성한다(답변 전문, 일반화 규칙 적용). 사용자가 블로그를 요청할 때만 content로 작성한다
+- **블로그 추천은 꼬리 질문일 때만** — 같은 주제로 원리 · 이유를 파고들거나 답변을 의심 · 반박 · 재확인하는 꼬리 질문이 **2회 이상** 이어지면, 일단락된 시점에 "이 흐름을 블로그 글로 작성할까?"를 한 줄로 추천한다(같은 주제 한 번). 개념 질문을 블로그로 추천하는 유일한 경로다
+  - 수락 시 `question`(개념) 또는 `debug`(문제 추적)로 작성 — 최초 의문 → 꼬리 질문으로 드러난 오해 · 반례 · 정정된 결론 순서. 첫 질문 때 저장한 archive 글은 지우지 않는다
+  - 거절 시 archive에 저장한다
+- **error · debug는 그대로** — 사용자가 직접 겪고 물어본 에러 · 디버깅은 즉시 초안 작성(`draft: true`). 한 줄 수준 실수는 초안 없이 qa-history만
+- **버그가 아니었던 원인 질문은 개념 질문으로 본다** (2026-12-07) — 증상을 겪고 물었더라도 결론이 "고칠 버그 없음 · 원래 그렇게 동작한다"인 원리 · 이유 질문(예: "탭 메모리가 왜 1GB인가" → 누수 아님)은 debug 초안을 쓰지 않는다. 단발이면 archive, 원리에 대한 꼬리 질문이 이어질 때만 블로그 초안으로 간다
+- **코드 동작 확인 질문은 archive에 쓰지 않는다** (2026-12-07) — "우리 코드가 지금 어떻게 동작하나"처럼 답이 특정 코드베이스를 읽어서 나오는 프로젝트 고유의 동작 확인 질문(예: "30분 자동 로그아웃이 refresh token을 알아서 갱신하나?")은 archive도 블로그 추천도 없이 qa-history만 남긴다. 코드와 무관한 일반 개념 질문은 위 규칙대로 archive
+
+---
+
 # 추가 규칙: question type 라우팅 (프로젝트 메모리 사본)
 
 `question` type 글 라우팅 시, 단순 "X 설명해줘", "X 종류 정리", "X는 무엇" 같은 위키성 정의·나열 요청은 사용자 의향을 묻지 말고 **곧장 archive**로 간다.
 
 **Why**: "Concept Question Archive" 섹션의 저장 대상 #2(본인의 의문이 출발점이 아닌 순수 개념 정리·정의 나열)에 해당. 의문에서 출발하지 않은 정의·나열성 콘텐츠는 블로그 본문 가치가 낮다.
 
-**How to apply** (출발점 기준과 함께 적용):
-- 직접 개발·경험과 무관한 단순 질문 → why 질문 포함 **묻지 말고 archive 직행**, 본문은 채팅 답변 전문 그대로
-- (개발 중 의문) **"왜 X는 Y인가?"** → 즉시 블로그 자동 작성 (`content/...`, `draft: true`)
-- (개발 중 의문) **"정말 X인가?", "X vs Y 차이는?"** 같은 비교/검증 → "블로그로 작성할까?" 물어보기
+**How to apply**:
+- **단발 개념 질문** (개발 중 의문이든 아니든, "왜 X는 Y인가?" · "정말 X인가?" · "X vs Y" · "X는 무엇?") → **묻지 말고 archive 직행**, 본문은 채팅 답변 전문 그대로
 - **"X 설명", "X 종류", "X는 무엇", "X 정리"** 같은 위키성 정의·나열 → **묻지 말고 archive 직행**, 본문은 채팅 답변 전문 그대로
+- **원리 · 이유를 파고드는 꼬리 질문이 2회 이상** → 일단락된 시점에 "이 흐름을 블로그 글로 작성할까?" 한 줄 추천 (같은 주제 한 번). 수락 시 content(`draft: true`), 거절 시 archive
+- **코드 동작 확인 질문** ("우리 코드가 지금 어떻게 동작하나") → archive도 블로그 추천도 없이 qa-history만
+- **꼬리 질문이 이어져도 사실 · 역할 확인이면 추천하지 않는다** — 횟수만 세지 말고 각 질문이 "왜"를 묻는지 "무엇 · 맞는지"를 묻는지 본다. 용어 뜻 · 무엇이 무엇을 수집하나 같은 확인은 추천 없이 archive, 애매해도 archive
