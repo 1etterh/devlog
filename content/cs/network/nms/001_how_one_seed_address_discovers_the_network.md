@@ -2,7 +2,7 @@
 title: 시드 주소 하나로 NMS는 망 전체를 어떻게 알아내는가
 type: question
 tags: [question, nms, lldp, snmp, topology_discovery, lldp_mib, network]
-draft: true
+draft: false
 ---
 
 ## 의문

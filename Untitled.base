@@ -1,0 +1,12 @@
+views:
+  - type: table
+    name: View
+    filters:
+      and:
+        - draft == false
+    order:
+      - file.name
+      - draft
+    sort:
+      - property: draft
+        direction: ASC
