@@ -1,6 +1,8 @@
 ---
 title: "서비스(Service)"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - RFC

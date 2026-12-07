@@ -1,6 +1,8 @@
 ---
 title: "수집 경로 보안"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - RFC

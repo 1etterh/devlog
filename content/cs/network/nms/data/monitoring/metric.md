@@ -1,6 +1,8 @@
 ---
 title: "측정값(Metric)"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - RFC

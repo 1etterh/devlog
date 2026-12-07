@@ -1,6 +1,8 @@
 ---
 title: "사이트(Site)"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - ITU-T

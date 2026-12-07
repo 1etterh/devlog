@@ -1,6 +1,8 @@
 ---
 title: "NMS 토폴로지 데이터"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - RFC

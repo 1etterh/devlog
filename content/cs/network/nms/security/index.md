@@ -1,6 +1,8 @@
 ---
 title: "보안(Security)"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - RFC

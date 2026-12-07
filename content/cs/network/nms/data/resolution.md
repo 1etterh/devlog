@@ -1,6 +1,8 @@
 ---
 title: "데이터 해상도(Resolution)"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - RFC

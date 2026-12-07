@@ -1,6 +1,8 @@
 ---
 title: "용어(Glossary)"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - RFC

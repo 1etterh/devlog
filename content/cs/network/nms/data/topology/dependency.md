@@ -1,6 +1,8 @@
 ---
 title: "서비스 연결(Dependency)"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - 참고

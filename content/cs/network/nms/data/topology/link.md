@@ -1,6 +1,8 @@
 ---
 title: "링크(Link)"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - RFC

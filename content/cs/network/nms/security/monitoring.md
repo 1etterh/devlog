@@ -1,6 +1,8 @@
 ---
 title: "감시 데이터 보안"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - RFC

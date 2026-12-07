@@ -1,6 +1,8 @@
 ---
 title: "노드(Node)"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - RFC

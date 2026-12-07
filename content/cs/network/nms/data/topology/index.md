@@ -1,6 +1,8 @@
 ---
 title: "토폴로지 데이터 표준(Standard)"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - RFC

@@ -1,6 +1,8 @@
 ---
 title: "SNMP(Simple Network Management Protocol)"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - RFC

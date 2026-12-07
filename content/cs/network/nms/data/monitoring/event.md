@@ -1,6 +1,8 @@
 ---
 title: "이벤트(Event)"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - RFC

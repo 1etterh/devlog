@@ -1,6 +1,8 @@
 ---
 title: "인터페이스(Interface)"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - RFC

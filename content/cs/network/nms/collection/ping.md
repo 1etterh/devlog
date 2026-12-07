@@ -1,6 +1,8 @@
 ---
 title: "ping(ICMP Echo)"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - RFC

@@ -1,6 +1,8 @@
 ---
 title: "범위 밖 단위(Extension)"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - RFC

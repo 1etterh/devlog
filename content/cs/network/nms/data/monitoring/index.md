@@ -1,6 +1,8 @@
 ---
 title: "감시(Monitoring)"
+type: reference
 tags:
+  - reference
   - network
   - nms
   - RFC
