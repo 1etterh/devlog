@@ -105,6 +105,7 @@ Responses to questions and to doubts raised while developing/debugging are summa
 - **implementation**: 구현 작업·시스템 설계·코드 결정에 대한 글. → **자동 저장 X**. qa-history에는 자동 기록되며, **사용자 요청 시에만** 긴 글로 합성한다. (아래 “Implementation & Project Articles” 섹션 참조)
 - **project**: 하나의 큰 task/프로젝트 완료 시점의 종합 회고 글. → **자동 저장 X**, 사용자 트리거 시 매우 길게(3000자+) 작성. (아래 섹션 참조)
 - **log**: 회고·기록성 글. 현장 작업 회고, 체크리스트, 트러블슈팅 모음, 작업 일지처럼 **겪은 일을 정리·기록**하는 글. → **자동 저장 X**, 사용자 요청 시에만 작성. (아래 “Log Articles” 섹션 참조)
+- **reference**: 한 주제를 체계적으로 정리한 **개념 정리 문서**. 의문이나 사건이 아니라 정의·표·표준 출처로 이루어진 참고 문서다. 들어오는 길은 둘 — 직접 정리한 vault 노트의 사본, 같은 주제로 쌓인 archive 글 묶음의 합성. → **자동 저장 X**, 요청 또는 추천 수락 시에만 작성. (아래 “Reference Articles” 섹션 참조)
 
 ### Type Selection Guide (질문 성격 → type)
 
@@ -118,15 +119,18 @@ Responses to questions and to doubts raised while developing/debugging are summa
 | 코드 구현·시스템 설계 (단일~중간 단위) | `implementation` | ❌ (요청 시) | **길게** (qa-history 합성) |
 | 큰 task/프로젝트 완료 종합 회고 | `project` | ❌ (요청 시) | 매우 길게 (3000자+) |
 | 회고·체크리스트·트러블슈팅 모음·작업 일지 | `log` | ❌ (요청 시) | 자유 (내용에 맞게) |
+| 개념 정리 문서 (vault 노트 사본, 같은 주제 archive 5편 이상 묶음) | `reference` | ❌ (요청 · 추천 수락 시) | 자유 (문서 묶음) |
 
-핵심 원칙: **단발 개념 질문은 묻지 않고 archive**, **꼬리 질문으로 원리·이유를 파고들면 블로그 추천**, **error/debug는 즉시 작성**, **구현은 자동 X·요청 시 길게**.
+핵심 원칙: **단발 개념 질문은 묻지 않고 archive**, **꼬리 질문으로 원리·이유를 파고들면 블로그 추천**, **error/debug는 즉시 작성**, **구현은 자동 X·요청 시 길게**, **개념 정리는 archive에 쌓고 모이면 reference로**.
 
 ### 꼬리 질문 시 블로그 추천 (Follow-up Question Recommendation)
 
 사용자가 AI 답변을 그대로 받아들이지 않고 **같은 주제로 꼬리 질문을 이어가며 원리·이유를 파고드는 경우**, 그 흐름 자체가 본인 의문에서 출발한 검증 과정이므로 블로그 글 후보로 본다. **개념 질문을 블로그로 추천하는 유일한 경로**다 — 단발 질문에는 추천하지 않는다.
 
 - **트리거**: 같은 주제에서 원리·이유를 파고들거나 답변을 의심·반박·재확인하는 꼬리 질문이 **1회 이상** 이어질 때 (2026-12-07 2회 → 1회) (예: "왜 그렇게 동작해?", "정말 그래?", "그럼 X인 경우는?", "아까 말한 거랑 다르지 않아?", "근거는?")
-- **횟수가 아니라 내용으로 판정**: 꼬리 질문이 여러 번 이어져도 원리·이유가 아니라 **사실·역할 확인**(용어 뜻, 무엇이 무엇을 수집하나, "X 맞음?")이면 추천하지 않고 archive에 쓴다. 각 질문이 "왜"를 묻는지 "무엇·맞는지"를 묻는지 보고, 애매하면 추천 없이 archive
+- **횟수가 아니라 내용으로 판정**: 꼬리 질문이 여러 번 이어져도 원리가 아니라 **사실·역할 확인**이면 추천하지 않고 archive에 쓴다. 애매하면 추천 없이 archive
+  - **원리 질문**: "왜 그런가"와 "**어떤 절차·구조로 동작하는가**"(동작 방식)를 묻는 질문. 예: "시드에서 이웃 테이블을 읽어 대기열로 탐색하는 흐름이 맞는가", "병렬 링크에서 어느 포트끼리 연결됐는지 어떻게 아는가"
+  - **원리가 아닌 질문**: 용어 뜻("X는 뭐임"), 역할 구분("무엇이 무엇을 수집하나", "X 맞음?"), **사용법**("어떻게 설정·사용하나"). "어떻게"라도 사용법이면 원리가 아니다
 - **동작**: 자동 작성하지 않는다. 꼬리 질문이 일단락된 시점(답변 끝)에 **"이 흐름을 블로그 글로 작성할까?"**를 한 줄로 추천한다. 같은 주제로는 한 번만 추천한다
 - **수락 시**: 최초 의문 → 꼬리 질문으로 드러난 오해·반례·수정된 결론 순서로 정리한다. AI 답변이 틀렸거나 정정된 지점이 있으면 그 지점을 글의 핵심으로 삼는다. type은 성격에 따라 `question`(개념)·`debug`(문제 추적)를 고르고, 저장 위치·일반화·draft 규칙은 해당 type 규칙을 따른다
 - **거절 시**: 개념 질문이면 archive에 저장한다 (Concept Question Archive 규칙 0·1과 동일)
@@ -139,7 +143,7 @@ Responses to questions and to doubts raised while developing/debugging are summa
 - **기능 추가, 메서드 분리, 분기 정리** 등 “버그 없이 코드를 바꾼 것”: 동일 (자동 X, 요청 시 implementation)
 - **설정 변경, 잡담, Obsidian/Quartz 커스터마이징**: 작성 안 함 (qa-history만)
 - **error/debug라도 본질적으로 회사 도메인 로직 그 자체를 노출해야만 설명 가능한 경우** → 작성 보류
-- **순수 개념 정리(위키성)·책 베끼기 수준의 정의 나열**: 블로그 작성 안 함. 본인의 의문이 출발점이 아닌 글은 question type으로도 쓰지 않는다. 단, 짧은 보관은 archive 폴더에 한다 (아래 “Concept Question Archive” 섹션 참조).
+- **순수 개념 정리(위키성)·책 베끼기 수준의 정의 나열**: 블로그 작성 안 함. 본인의 의문이 출발점이 아닌 글은 question type으로도 쓰지 않는다. 단, 짧은 보관은 archive 폴더에 한다 (아래 “Concept Question Archive” 섹션 참조). AI 답변을 옮긴 정의 나열이 여기에 해당하고, 직접 정리한 vault 문서나 archive 묶음을 합성한 문서는 `reference`로 쓴다.
 
 ### 일반화 규칙 (error/debug 작성 시 필수)
 회사 특정성·보안 노출을 피하기 위해 본문은 반드시 일반화해서 작성한다.
@@ -172,6 +176,7 @@ Responses to questions and to doubts raised while developing/debugging are summa
    - **implementation** (구현 작업): 작업 영역에 맞는 기술 폴더 사용 (`java/spring/`, `db/`, `docker/` 등). 시리즈 또는 한 프로젝트의 일부면 `projects/{slug}/`에 저장
    - **project** (task 완료 종합 글): `projects/{project-slug}/` 폴더에 저장
    - **log** (회고·기록): 특정 프로젝트에 속하면 `projects/{project-slug}/`, 아니면 주제에 맞는 기술 폴더에 저장
+   - **reference** (개념 정리 문서): 주제에 맞는 폴더 아래 **문서 묶음 폴더**에 저장 (예: `cs/network/nms/`). vault 사본은 vault 폴더 구조를 따른다
    - Java 관련 하위 기술은 `java/` 하위 폴더 사용 (java/spring, java/jpa, java/mybatis, java/msa, java/servlet 등)
    - **기본 CS 개념**(네트워크·OS·알고리즘 개념 등)은 `cs/{주제}/` (예: `cs/network/`, `cs/os/`, `cs/algorithms/`). 알고리즘 **문제풀이**는 루트 `algorithms/`
    - **특정 분야에 속하지 않는 범용 표준**(OID·ASN.1처럼 ITU-T·ISO가 정한 식별·인코딩 표준 등)은 `standards/`. 어떤 분야 문서에서 쓰인다고 그 분야 폴더에 넣지 않는다 (예: OID는 SNMP·NMS에서 쓰지만 `cs/network/nms/`가 아니라 `standards/`)
@@ -187,6 +192,7 @@ Responses to questions and to doubts raised while developing/debugging are summa
    - **implementation**: `draft: true` (회사 코드·아키텍처 노출 위험, 일반화 후 본인 검토 필수)
    - **project**: `draft: true` (회사 맥락 노출 위험이 가장 큼, 반드시 일반화 후 본인 검토)
    - **log**: `draft: true` (현장·작업 맥락이 드러나기 쉬움, 일반화 후 본인 검토)
+   - **reference**: `draft: true` (이미 공개된 묶음에 추가하는 문서도 요청이 있을 때 공개로 바꾼다)
 6. tags 작성 규칙:
    - 영어로 작성
    - **snake_case** 사용 (예: `null_pointer`, `transaction_rollback`, `connection_leak`)
@@ -198,7 +204,7 @@ Responses to questions and to doubts raised while developing/debugging are summa
 ```markdown
 ---
 title: {일반화된 블로그 제목}
-type: {question | error | debug | implementation | project | log}
+type: {question | error | debug | implementation | project | log | reference}
 tags: [snake_case 태그들]
 draft: true  # 모든 type 기본값, 공개 전환은 사용자 검토 후
 ---
@@ -249,6 +255,8 @@ draft: true  # 모든 type 기본값, 공개 전환은 사용자 검토 후
 꼬리 질문 추천을 수락해 블로그로 작성한 흐름은 archive에 따로 쓰지 않는다 (이미 블로그에 있음). 단, 첫 질문 때 이미 archive에 저장한 글은 지우지 않는다.
 
 **코드 동작 확인 질문은 저장 대상이 아니다** — 특정 코드베이스의 현재 동작을 확인한 질문은 archive에 쓰지 않고 qa-history만 남긴다 (Blog Auto-Save 참조).
+
+**같은 주제의 archive 글이 5편 이상 모이면** "묶어서 reference 문서로 정리할까?"를 한 번 추천한다 (아래 “Reference Articles” 참조). 합친 뒤에도 archive 원문은 지우지 않는다.
 
 ### 저장 형식
 
@@ -319,6 +327,42 @@ draft: true
 | 초점 | 왜 그렇게 설계·결정했는가 | 무엇을 했고 무엇을 겪었는가 |
 | 예시 | "오프라인 설치 시스템 구축 완료" 종합 글 | 현장 상주 회고, 배포 체크리스트, 트러블슈팅 모음 |
 | 길이 | 3000자 이상 필수 | 자유 |
+
+## Reference Articles (개념 정리 문서)
+
+`reference` type은 **한 주제를 체계적으로 정리한 참고 문서**다. 대화 한 건에서 나온 글이 아니라 여러 날에 걸쳐 쌓인 개념을 구조를 잡아 정리한 문서 묶음이며, 원리 꼬리 질문(`question`)과 별개 경로다.
+
+### 들어오는 길
+
+| 길 | 원본 | 블로그로 옮기는 시점 |
+|---|---|---|
+| vault 문서 | 직접 정리한 Obsidian 노트 | 사용자 요청 시 ("vault 반영해줘") |
+| archive 묶음 | 같은 주제의 archive 글 **5편 이상** | 추천 후 수락 시 |
+
+### vault 문서 사본
+
+- **원본은 vault**다. 블로그 사본만 고치지 않는다 — 고칠 일이 있으면 vault를 고치고 다시 맞춘다. 요청을 받으면 vault와 사본을 비교해 빠진 문서·달라진 본문만 반영한다
+- **본문은 고치지 않는다.** 변환만 한다 — H1을 frontmatter `title`로 올리고, 문서 간 링크를 전체 경로 위키링크로 바꾸고(표 안은 `\|`), 일반화 규칙에 걸리는 내용이 있는지 확인한다
+- **파일명·폴더는 vault 구조를 따른다.** `NNN_` 번호를 붙이지 않고, 앞 번호만 뗀다 (`0.index` → `index`, `2.glossary` → `glossary`, `0.discovery/` → `discovery/`)
+- **tags**: 첫 항목 `reference`, 이어서 주제 태그와 vault 태그를 그대로 둔다 (vault 태그는 snake_case 규칙 예외)
+- 새 문서를 옮기면 묶음의 색인(`index.md`)에서 닿는지 확인한다
+
+### archive 묶음 합성
+
+- **트리거**: 같은 주제의 archive 글이 5편 이상 모이면 "묶어서 reference 문서로 정리할까?"를 한 줄로 추천한다 (같은 주제 한 번). 자동 작성 금지
+- **수락 시**: archive 글들을 주제 구조로 다시 엮어 쓴다 — 답변 나열이 아니라 정의·관계·비교표 순서로. 파일명은 `{NNN}_{영문 제목}.md`, tags 첫 항목 `reference`
+- **archive 원문은 지우지 않는다.** vault에서 이미 정리하고 있는 주제는 합성하지 않고 vault 문서 경로를 쓴다
+- 일반화 규칙 동일 적용, `draft: true`
+
+### question vs reference 구분
+
+| 구분 | `question` | `reference` |
+|---|---|---|
+| 출발점 | 원리·동작 방식을 파고든 꼬리 질문 | 한 주제에 쌓인 개념 정리 |
+| 구조 | 의문 → 답 → 정정된 결론 | 정의·표·출처, 색인으로 엮인 문서 묶음 |
+| 길이 | 짧게 (50~150줄) | 자유 |
+| 수명 | 한 번 쓰면 끝 | 원본(vault)이 바뀌면 다시 맞춘다 |
+
 
 ## Project Completion Article (Task 완료 종합 글)
 
