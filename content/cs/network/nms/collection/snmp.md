@@ -214,3 +214,21 @@ snmpwalk -v2c -c public 10.0.0.1 LLDP-MIB::lldpRemSysName
 # v3 authPriv
 snmpget -v3 -l authPriv -u monuser -a SHA -A 'authpass' -x AES -X 'privpass' 10.0.0.1 sysUpTime.0
 ```
+
+## 출처
+
+SNMP는 IETF RFC가 원본이다. 표의 "출처" 칸에 적힌 RFC는 `https://www.rfc-editor.org/rfc/rfc{번호}` 에서 번호만 바꿔 읽는다.
+
+| 문서 | 다루는 것 | 원문 |
+|---|---|---|
+| RFC 3411 ~ 3418 (STD 62) | SNMPv3 구조 · 메시지 · USM · VACM · PDU · 전송 · SNMPv2-MIB. 현행 인터넷 표준 | [STD 62](https://www.rfc-editor.org/info/std62) |
+| RFC 3410 | 전체 개요, 어느 RFC가 무엇을 다루는지 (Informational) | [RFC 3410](https://www.rfc-editor.org/rfc/rfc3410) |
+| RFC 1157 | SNMPv1 (Historic) | [RFC 1157](https://www.rfc-editor.org/rfc/rfc1157) |
+| RFC 1901 | SNMPv2c (Historic) | [RFC 1901](https://www.rfc-editor.org/rfc/rfc1901) |
+| RFC 2578 ~ 2580 (STD 58) | MIB 작성 문법 SMIv2 | [STD 58](https://www.rfc-editor.org/info/std58) |
+| RFC 2863 | IF-MIB (`ifTable` · `ifXTable`) | [RFC 2863](https://www.rfc-editor.org/rfc/rfc2863) |
+| IANA 기업 번호 등록부 | `1.3.6.1.4.1.{번호}`의 번호 주인 | [enterprise-numbers](https://www.iana.org/assignments/enterprise-numbers/) |
+| IANA SMI 번호 등록부 | `1.3.6.1` 아래 표준 가지 배정 | [smi-numbers](https://www.iana.org/assignments/smi-numbers/smi-numbers.xhtml) |
+| IANA 포트 번호 등록부 | UDP 161 · 162 | [service-names-port-numbers](https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml) |
+
+LLDP-MIB는 IEEE 쪽 문서다 → [[cs/network/nms/collection/discovery/lldp-discovery#출처|LLDP로 이웃 알아내기 › 출처]].

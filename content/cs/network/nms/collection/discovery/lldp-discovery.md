@@ -232,3 +232,14 @@ LLDP-MIB::lldpRemPortId.0.2.1  = STRING: Gi1/0/6
 | 상대가 모든 포트에 같은 포트 ID를 보냄 (일부 서버 · 가상 스위치 구현) | 줄은 2개인데 상대 포트가 같아 보인다 | 상대 장비 쪽 이웃 테이블로 교차 확인 |
 | [[cs/network/nms/collection/discovery/lag\|LAG]]로 묶인 포트 | 문제 없다. LLDP는 논리 포트가 아니라 **물리 구성원 포트마다** 나간다 | 묶음 관계만 LAG MIB에서 따로 읽음 |
 | 한쪽 포트만 LLDP 송신 · 수신이 꺼짐 | 그 가닥은 한쪽 기록만 있거나 아예 없다 | "한쪽만 확인"으로 두고 설정 점검 |
+
+## 출처
+
+LLDP는 IETF RFC가 아니라 IEEE 표준이다. 이 문서의 OID와 테이블 이름은 2005년판 LLDP-MIB 기준이다.
+
+| 문서 | 다루는 것 | 원문 |
+|---|---|---|
+| IEEE Std 802.1AB-2016 (초판 2005, 개정 2009) | LLDP 본문: TLV, 광고 주기, TTL | [IEEE 802.1AB 작업 페이지](https://www.ieee802.org/1/pages/802.1ab.html) · 본문은 [IEEE GET Program](https://standards.ieee.org/products-programs/ieee-get-program/)에서 무료 (로그인 필요) |
+| LLDP-MIB (802.1AB-2005, `1.0.8802.1.1.2`) | `lldpLocPortTable`, `lldpRemTable`, `lldpRemManAddrTable` | [LLDP-MIB-200505060000Z.mib](https://www.ieee802.org/1/files/public/MIBs/LLDP-MIB-200505060000Z.mib) |
+| LLDP-V2-MIB (802.1AB-2009 이후, `1.3.111.2.802.1.1.13`) | 개정판 MIB. 옛 LLDP-MIB만 구현한 장비가 많다 | [LLDP-V2-MIB-201603110000Z.mib](https://www.ieee802.org/1/files/public/MIBs/LLDP-V2-MIB-201603110000Z.mib) |
+| IEEE 802.1 공개 MIB 디렉터리 | 위 MIB와 확장 MIB 전체 | [ieee802.org/1/files/public/MIBs](https://www.ieee802.org/1/files/public/MIBs/) |
