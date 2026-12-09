@@ -25,10 +25,15 @@ Responses to questions and to doubts raised while developing/debugging are summa
 4. **Skip saving** simple task execution with no question or investigation — file move/rename/archive, commits/push, formatting, running a command, small edits done as instructed, confirming status — and purely casual conversation (greetings, small talk)
 5. Each entry header **MUST include the project/cwd context** in `[brackets]` so entries can be filtered by project later (use `basename` of the current working directory; if outside any project context, use `[misc]`)
 6. Use the format below exactly
+7. Each entry header **MUST end with the session id's first 8 characters** (`$CLAUDE_CODE_SESSION_ID`; if unset, the basename of the newest `.jsonl` in `~/.claude/projects/{encoded cwd}/`). The entry is a summary — the verbatim Q&A stays in that session transcript, kept for 3650 days (`cleanupPeriodDays` in `~/.claude/settings.json`). Transcripts are per-PC, like the qa-history folder, so the id resolves only on the PC that wrote the entry. When a summary is not enough (exact wording, "what did you say was the biggest cost"), read the original:
+   ```bash
+   f=$(ls ~/.claude/projects/*/{8자리}*.jsonl | head -1)
+   jq -r 'select(.type=="user" or .type=="assistant") | .message.content | if type=="string" then . else map(select(.type=="text") | .text) | join("\n") end | select(length > 0)' "$f" | grep -n -C5 '{키워드}'
+   ```
 
 ### Format
 ```markdown
-### HH:MM | [{cwd basename}] | {topic summary in Korean, max 10 words}
+### HH:MM | [{cwd basename}] | {topic summary in Korean, max 10 words} | {session id 8 chars}
 
 **Q**: {user's core question in 1-2 sentences}
 
@@ -41,7 +46,7 @@ Responses to questions and to doubts raised while developing/debugging are summa
 
 ### Example
 ```markdown
-### 14:30 | [my-backend-service] | AI Q&A 이력 DB 관리 방법
+### 14:30 | [my-backend-service] | AI Q&A 이력 DB 관리 방법 | 2d891b30
 
 **Q**: AI 질문/답변 내역을 DB로 관리해서 최적의 질문 방법을 알아내는 방법이 있는지?
 
