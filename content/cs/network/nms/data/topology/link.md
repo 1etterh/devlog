@@ -10,7 +10,7 @@ tags:
 draft: false
 ---
 
-두 [[cs/network/nms/data/topology/node|노드]]의 [[cs/network/nms/data/topology/interface|인터페이스]]를 잇는 **물리 케이블** 한 가닥. 같은 장비 쌍이라도 인터페이스가 다르면 여러 개(이중화 회선)일 수 있다.
+두 [[cs/network/nms/data/topology/node|노드]]의 [[cs/network/nms/data/topology/interface|인터페이스]]를 잇는 **물리 케이블** 한 가닥. 같은 장비 쌍이라도 인터페이스가 다르면 여러 개(이중화 회선)일 수 있다. 끝점의 장비는 늘 알지만 인터페이스는 모를 수 있다([[#포트를 모르는 끝점|포트를 모르는 끝점]]).
 
 > RFC 8345 링크는 **단방향**이라 케이블 하나를 링크 2개(A→B, B→A)로 표현한다. 화면에서는 보통 선 하나로 그린다([[cs/network/nms/data/topology/index|토폴로지 데이터 표준]]).
 
@@ -36,7 +36,22 @@ draft: false
 | 항목 | 뜻 | 출처 |
 |---|---|---|
 | 식별자 | 링크 키 | RFC 8345 `link-id` |
-| 끝점 ×2 | 양 끝 장비 · 포트. 링크는 양 끝으로 정체가 정해진다 | LLDP-MIB `lldpLocPortId` ↔ `lldpRemPortId`, `lldpRemSysName`. 구조는 RFC 8345 `source` / `destination` |
+| 끝점 ×2 | 양 끝 장비 · 포트. 링크는 양 끝으로 정체가 정해진다. 장비는 필수, 포트는 알 때만([[#포트를 모르는 끝점\|아래]]) | LLDP-MIB `lldpLocPortId` ↔ `lldpRemPortId`, `lldpRemSysName`. 구조는 RFC 8345 `source` / `destination` |
+
+#### 포트를 모르는 끝점
+
+끝점 장비는 늘 알지만, 그 장비의 인터페이스 중 어느 것인지는 모를 수 있다.
+
+| 경우 | 아는 것 | 모르는 것 |
+|---|---|---|
+| 상대 장비를 SNMP로 못 읽음 | LLDP가 알린 상대 포트 이름(`lldpRemPortId`) | 그 이름과 맞출 인터페이스 목록 ([[cs/network/nms/collection/discovery/snmp-discovery#결과\|예시]]의 acc-01) |
+| 상대가 포트를 MAC · 로컬 번호로 알림 | `lldpRemPortIdSubtype`에 따른 값 | `ifName`과 맞추는 방법(장비마다 다름) |
+| MAC · ARP 추정 | 스위치 쪽 포트, 상대 MAC · IP | 상대 쪽 포트 — 그 MAC을 가진 인터페이스를 알 때만 정해진다 |
+| 수동 링크 | 사람이 고른 양 끝 장비 | 포트를 고르지 않았으면 양쪽 다 |
+
+- 그래서 끝점은 **장비를 반드시** 두고 포트는 알 때만 붙인다. 포트로만 끝점을 적으면 위 경우에 어느 장비끼리인지조차 남지 않는다.
+- 포트를 나중에 알게 되면(상대를 SNMP로 읽게 됨) 채운다. 장비는 그대로라 같은 링크다.
+- RFC 8345 YANG에서도 `source-node` · `source-tp`(`dest-node` · `dest-tp`)에 `mandatory`가 없다. 다만 본문은 링크가 양 끝 노드의 termination point로 끝난다고 설명하고, tp 없는 링크를 따로 다루지는 않는다. 출처: [RFC 8345 §4.2 · §6.2](https://www.rfc-editor.org/rfc/rfc8345)
 
 ### 논리적 정보
 
