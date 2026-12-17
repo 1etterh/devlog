@@ -130,4 +130,4 @@ SHOW CREATE TABLE `v_total`
 - [[db/006_mariadb_backup_methods|MariaDB 백업 방법 비교]] — 덤프 말고 무엇이 있고 무엇이 다른가
 - [[db/007_copying_docker_db_folder_reproduces_data|DB 컨테이너 폴더를 복사하면 그대로 재현되는가]]
 - [[dev/009_cross_database_view_function_dump_import_failure|여러 DB의 view와 함수가 얽힌 덤프가 import에서 실패했다]]
-- [[projects/offline/checklist/001_airgapped_dev_environment_checklist|개발 환경 반입 체크리스트]] — 실제로 쓰는 덤프·import 명령
+- [[dev/offline/checklist/001_airgapped_dev_environment_checklist|개발 환경 반입 체크리스트]] — 실제로 쓰는 덤프·import 명령

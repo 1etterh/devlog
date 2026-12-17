@@ -69,6 +69,7 @@ draft: false
 - [ ] 환경변수 (`export`, `~/.bashrc`, Windows `setx`)
 - [ ] 안 쓰는 파일 찾기 (`find -atime`)
 - [ ] git merge 공백 무시 (`-X ignore-space-change`)
+- [ ] HTTP 요청 파일 문법 (IntelliJ `.http` — `###`, `{{변수}}`, env 파일, 응답 핸들러)
 
 ### DB
 
@@ -290,6 +291,7 @@ docker load -i mariadb_11.4.tar.gz
 | 안 쓰는 파일 찾기 | 아래 참고 |
 | MariaDB dump | 아래 4장 |
 | git merge 공백 무시 | 아래 참고 |
+| HTTP 요청 파일 (`.http`) | 아래 참고 |
 
 **안 쓰는 파일 찾기 — 접근 시각(atime)**
 
@@ -311,6 +313,105 @@ git merge -X renormalize <브랜치>           # 줄바꿈(CRLF/LF) 정규화 �
 ```
 
 줄의 **순서**가 바뀐 경우(예: import 정렬)를 같은 내용으로 봐주는 옵션은 git에 없다. 이건 포매터를 양쪽에 똑같이 적용한 뒤 머지하는 수밖에 없다.
+
+**HTTP 요청 파일 (`.http`) — IntelliJ HTTP Client**
+
+폐쇄망에서는 로그인·클라우드 동기화가 필요한 API 도구를 쓰기 어렵다. IntelliJ(Ultimate·WebStorm 등)의 HTTP Client는 **요청을 텍스트 파일(`api.http`)로 저장**하고 에디터에서 바로 실행하므로, 계정도 인터넷도 필요 없고 git으로 함께 관리할 수 있다. 문서 검색이 안 되니 문법을 적어 간다.
+
+```http
+### 요청 구분은 ###, 뒤의 글자는 요청 이름
+GET {{host}}/v1/users?page=1&size=20
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### POST — 헤더 다음 빈 줄 하나, 그 아래가 본문
+POST {{host}}/v1/auth/login
+Content-Type: application/json
+
+{
+  "id": "admin",
+  "password": "{{password}}"
+}
+
+> {%
+  // 응답 핸들러: 받은 토큰을 전역 변수에 저장 → 아래 요청들이 {{token}}으로 사용
+  client.global.set("token", response.body.accessToken);
+  client.test("로그인 성공", () => client.assert(response.status === 200));
+%}
+
+### PUT / DELETE / PATCH도 같은 형식
+PUT {{host}}/v1/users/{{userId}}
+Content-Type: application/json
+
+{ "name": "변경", "requestId": "{{$uuid}}" }
+
+###
+DELETE {{host}}/v1/users/{{userId}}
+
+### 쿼리 파라미터가 길면 다음 줄로 나눠도 된다 (들여쓰기)
+GET {{host}}/v1/events
+    ?from=2026-01-01
+    &to=2026-01-31
+
+### 본문을 파일에서 읽기(<), 응답을 파일로 저장(>>, 덮어쓰기는 >>!)
+POST {{host}}/v1/import
+Content-Type: application/json
+
+< ./data/import.json
+
+>> ./out/import-result.json
+
+### 파일 업로드 (multipart)
+POST {{host}}/v1/files
+Content-Type: multipart/form-data; boundary=Boundary
+
+--Boundary
+Content-Disposition: form-data; name="title"
+
+설명
+--Boundary
+Content-Disposition: form-data; name="file"; filename="a.png"
+Content-Type: image/png
+
+< ./data/a.png
+--Boundary--
+```
+
+| 문법 | 의미 |
+|---|---|
+| `###` | 요청 구분 (뒤 글자는 이름). 실행 단위가 된다 |
+| `METHOD URL` → 헤더 → 빈 줄 → 본문 | 요청 한 건의 구조. 빈 줄이 없으면 본문을 헤더로 읽는다 |
+| `{{변수}}` | env 파일 · 파일 내 변수 · `client.global` 값 치환 |
+| `@host = https://...` | 파일 안에서 변수 선언 (최근 버전) |
+| `{{$uuid}}`, `{{$timestamp}}` | 내장 동적 변수 |
+| `> {% ... %}` | 응답 핸들러 (JavaScript). `response.body` · `response.status` · `response.headers` |
+| `< ./파일` | 본문을 파일에서 읽음 |
+| `>> ./파일` | 응답을 파일로 저장 (`>>!`은 덮어쓰기) |
+| `# @no-redirect`, `# @no-cookie-jar` | 요청 위에 붙이는 옵션 주석 |
+
+환경별 값은 같은 폴더의 env 파일에 둔다. 비밀번호는 `http-client.private.env.json`에 두고 git에서 뺀다.
+
+```json
+// http-client.env.json — 실행할 때 오른쪽 위에서 환경 선택
+{
+  "dev":  { "host": "https://localhost:8080" },
+  "prod": {
+    "host": "https://<서버 주소>",
+    "SSLConfiguration": { "verifyHostCertificate": false }
+  }
+}
+```
+
+```json
+// http-client.private.env.json — git ignore
+{
+  "dev": { "password": "..." }
+}
+```
+
+- 폐쇄망 서버는 **자체 서명 인증서**인 경우가 많다. 위의 `SSLConfiguration.verifyHostCertificate: false`가 없으면 HTTPS 요청이 인증서 오류로 실패한다.
+- 누가 건넨 `curl` 명령을 `.http` 파일에 붙여 넣으면 IntelliJ가 이 형식으로 바꿔 준다. 반대로 요청 옆 메뉴에서 cURL로 복사할 수도 있다.
+- VSCode의 **REST Client** 확장(`.vsix`)도 `###` · `{{변수}}` · 본문 형식이 거의 같다. 다만 응답 핸들러(`> {% %}`)는 없고, 대신 `# @name login`으로 이름을 붙인 뒤 `{{login.response.body.$.accessToken}}`처럼 앞 응답을 꺼내 쓴다. 환경 값은 `settings.json`의 `rest-client.environmentVariables`에 둔다.
 
 ---
 

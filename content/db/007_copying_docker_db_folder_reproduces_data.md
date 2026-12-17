@@ -129,4 +129,4 @@ volumes:
 
 - [[db/005_how_mariadb_dump_works|mariadb-dump는 DB 파일을 복사하는 것인가]]
 - [[db/006_mariadb_backup_methods|MariaDB 백업 방법 비교]]
-- [[projects/offline/checklist/002_airgapped_deploy_checklist|배포 체크리스트]] — DB 볼륨이 남아 초기화 SQL이 실행되지 않는 경우
+- [[dev/offline/checklist/002_airgapped_deploy_checklist|배포 체크리스트]] — DB 볼륨이 남아 초기화 SQL이 실행되지 않는 경우

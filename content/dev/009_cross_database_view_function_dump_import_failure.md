@@ -206,4 +206,4 @@ flowchart TD
 - [[db/006_mariadb_backup_methods|MariaDB 백업 방법 비교]] — 덤프·물리 백업·바이너리 로그
 - [[db/007_copying_docker_db_folder_reproduces_data|DB 컨테이너 폴더를 복사하면 그대로 재현되는가]]
 
-- [[projects/offline/checklist/001_airgapped_dev_environment_checklist|개발 환경 반입 체크리스트]] — 덤프·import 명령과 옵션
+- [[dev/offline/checklist/001_airgapped_dev_environment_checklist|개발 환경 반입 체크리스트]] — 덤프·import 명령과 옵션
